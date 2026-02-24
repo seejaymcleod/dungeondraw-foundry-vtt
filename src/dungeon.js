@@ -2,6 +2,7 @@ import { DungeonState } from "./dungeonstate.js";
 import { render } from "./renderer.js";
 import * as geo from "./geo-utils.js";
 import { getTheme, getThemePainterThemeKey } from "./themes.js";
+import { Backups } from "./backups.js";
 
 /**
  * @extends {PlaceableObject}
@@ -205,6 +206,7 @@ export class Dungeon extends foundry.canvas.placeables.PlaceableObject {
     if (saveToJournalEntry) {
       await newState.saveToJournalEntry(this.journalEntry);
     }
+    await Backups.autoSave(newState);
     await this.refresh();
   }
 

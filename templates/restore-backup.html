@@ -1,0 +1,41 @@
+<div class="dungeon-draw-restore">
+    <p>Select a backup below to restore your map. Data is automatically cached every time you make a change to the map
+        layout.</p>
+    {{#if backups.length}}
+    <ul class="backup-list">
+        {{#each backups}}
+        <li class="backup-item flexrow">
+            <span><i class="fas fa-clock"></i> {{this.time}}</span>
+            <button type="button" class="restore-btn" data-index="{{this.index}}">
+                <i class="fas fa-undo"></i> Restore
+            </button>
+        </li>
+        {{/each}}
+    </ul>
+    {{else}}
+    <p class="warning"><strong>No backups found for this scene.</strong></p>
+    {{/if}}
+</div>
+
+<style>
+    .dungeon-draw-restore .backup-list {
+        list-style: none;
+        padding: 0;
+        margin: 10px 0;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .dungeon-draw-restore .backup-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px;
+        border-bottom: 1px solid var(--color-border-light-1);
+    }
+
+    .dungeon-draw-restore .restore-btn {
+        max-width: 120px;
+        line-height: 24px;
+    }
+</style>

@@ -5,6 +5,8 @@ import { GeneratorSheet } from "./generatorsheet.js";
 import { Keybindings } from "./keybindings";
 import { Settings } from "./settings";
 import { DungeonDrawToolbar } from "./toolbar";
+import { Backups } from "./backups.js";
+import { RestoreBackupDialog } from "./restorebackupdialog.js";
 
 export const toolbar = new DungeonDrawToolbar();
 
@@ -17,7 +19,7 @@ export class DungeonDraw {
     game.activeDungeonDrawMode = "add";
   }
 
-  static ready() {}
+  static ready() { }
 
   static controlsVisible() {
     if (game.user.isGM) {
@@ -101,13 +103,56 @@ export class DungeonDraw {
           onClick: () => canvas.dungeon.deleteAll(),
           button: true,
         },
+        surgicalpurge: {
+          name: "surgicalpurge",
+          title: "DD.SurgicalPurge",
+          icon: "fas fa-skull-crossbones",
+          visible: game.user.isGM,
+          onClick: async () => {
+            await Backups.surgicalPurge();
+          },
+          button: true,
+        },
+        repairlinks: {
+          name: "repairlinks",
+          title: "DD.RepairLinks",
+          icon: "fas fa-link",
+          visible: game.user.isGM,
+          onClick: async () => {
+            await Backups.repairLinks();
+          },
+          button: true,
+        },
+        createbackup: {
+          name: "createbackup",
+          title: "DD.CreateBackup",
+          icon: "fas fa-save",
+          visible: game.user.isGM,
+          onClick: async () => {
+            if (canvas.dungeon?.dungeon) {
+              await Backups.autoSave(canvas.dungeon.dungeon.state());
+              ui.notifications.info("Backup created manually.");
+            }
+          },
+          button: true,
+        },
+        restorebackup: {
+          name: "restorebackup",
+          title: "DD.RestoreBackup",
+          icon: "fas fa-window-restore",
+          visible: game.user.isGM,
+          onClick: async () => {
+            new RestoreBackupDialog().render(true);
+          },
+          button: true,
+        },
       },
       activeTool: "drawmap",
       // eslint-disable-next-line no-unused-vars
       onChange: (event, active) => {
         if (active) canvas.dungeon.activate();
       },
-      onToolChange: () => {},
+      onToolChange: () => { },
     };
   }
 

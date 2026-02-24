@@ -4,6 +4,17 @@ export class Settings {
   static register() {
     game.settings.register(
       constants.MODULE_NAME,
+      "dungeonDrawBackups",
+      {
+        name: "Dungeon Draw Backups",
+        scope: "world",
+        default: {},
+        type: Object,
+        config: false,
+      }
+    );
+    game.settings.register(
+      constants.MODULE_NAME,
       constants.SETTING_ALLOW_TRUSTED_PLAYER,
       {
         name: game.i18n.localize("DD.SettingAllowTrustedPlayers"),
