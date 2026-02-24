@@ -22,6 +22,7 @@ export class Backups {
         ui.notifications.info("Purging Dungeon Draw from scene...", {
             permanent: false,
         });
+        console.log("Dungeon Draw AntiGravity | Executing Surgical Purge...");
 
         // 1. Delete all walls natively
         if (canvas.dungeon?.dungeon) {
@@ -69,6 +70,7 @@ export class Backups {
             canvas.dungeon.dungeon = null;
         }
 
+        console.log("Dungeon Draw AntiGravity | Surgical Purge complete.");
         ui.notifications.info("Surgical purge complete.");
     }
 
@@ -88,6 +90,8 @@ export class Backups {
         });
 
         if (!conf) return;
+
+        console.log("Dungeon Draw AntiGravity | Scanning for journal links to repair...");
 
         // We want to find ALL DD journals that MIGHT belong to this scene.
         // For now, DD journals are named after the scene.
@@ -117,7 +121,7 @@ export class Backups {
         // Delete the losers
         for (const j of candidates) {
             if (j.id !== bestJournal.id) {
-                console.log(`Deleting duplicate DD journal: ${j.id}`);
+                console.log(`Dungeon Draw AntiGravity | Deleting duplicate DD journal: ${j.id}`);
                 await j.delete();
             }
         }
@@ -146,6 +150,8 @@ export class Backups {
         ]);
 
         ui.notifications.info("Journal links repaired. Reloading canvas...");
+        console.log(`Dungeon Draw AntiGravity | Linking scene to best journal: ${bestJournal.id}`);
+
         // Refresh the canvas layer
         await canvas.dungeon.loadDungeon();
     }
@@ -159,6 +165,8 @@ export class Backups {
         const stateString = dungeonState.toString();
         const sceneId = canvas.scene.id;
         const timestamp = Date.now();
+
+        console.log(`Dungeon Draw AntiGravity | Auto-saving backup for scene ${sceneId}`);
 
         // We store backups in a hidden world setting "dungeonDrawBackups"
         // Structure: { [sceneId]: [ { timestamp, state: "..." }, ... ] }
@@ -188,10 +196,22 @@ export class Backups {
     }
 
     static async restoreLocalBackup(stateString) {
-        if (!canvas.dungeon?.dungeon) {
-            ui.notifications.warn("No active dungeon found to restore into.");
+        if (!canvas.dungeon) {
+            ui.notifications.error("Dungeon layer is missing.");
             return;
         }
+
+        if (!canvas.dungeon.dungeon) {
+            console.log("Dungeon Draw AntiGravity | No active dungeon found, creating a new one to restore into...");
+            await canvas.dungeon.createNewDungeon();
+        }
+
+        if (!canvas.dungeon.dungeon) {
+            ui.notifications.error("Failed to recover a dungeon instance to restore into.");
+            return;
+        }
+
+        console.log("Dungeon Draw AntiGravity | Restoring backup state...");
 
         // Paste the requested JSON state
         await canvas.dungeon.dungeon.pasteJSON(stateString);
