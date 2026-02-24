@@ -145,6 +145,26 @@ export class Dungeon extends foundry.canvas.placeables.PlaceableObject {
 
   /* -------------------------------------------- */
 
+  copyJSON() {
+    return this.state().toString();
+  }
+
+  async pasteJSON(jsonString) {
+    let newState;
+    try {
+      newState = DungeonState.fromString(jsonString);
+    } catch (e) {
+      console.error(e);
+      ui.notifications.error(game.i18n.localize("DD.ErrorImportMapData"));
+      return;
+    }
+    const resetState = DungeonState.startState();
+    resetState.config = this.state().config;
+    this.history = [resetState];
+    this.historyIndex = 0;
+    await this.pushState(newState, true);
+  }
+
   async loadFromJournalEntry() {
     const savedState = await DungeonState.loadFromJournalEntry(
       this.journalEntry

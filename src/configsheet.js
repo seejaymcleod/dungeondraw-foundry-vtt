@@ -115,6 +115,8 @@ export class ConfigSheet extends FormApplication {
     html
       .find(".dd-import-themes-button")
       .click(this._onImportThemesClick.bind(this));
+    html.find(".dd-export-map-button").click(this._onExportMapClick.bind(this));
+    html.find(".dd-import-map-button").click(this._onImportMapClick.bind(this));
   }
 
   /* -------------------------------------------- */
@@ -285,5 +287,54 @@ export class ConfigSheet extends FormApplication {
   _onThemePainterThemeSelect(event) {
     const themeKey = $(event.currentTarget).val();
     setThemePainterThemeKey(themeKey);
+  }
+
+  _onExportMapClick(event) {
+    event.preventDefault();
+    if (!canvas.dungeon?.dungeon) return;
+    const mapDataString = canvas.dungeon.dungeon.copyJSON();
+    const filename = `${canvas.scene.name}-dungeondraw-map.json`;
+    saveDataToFile(mapDataString, "application/json", filename);
+  }
+
+  async _onImportMapClick(event) {
+    event.preventDefault();
+    if (!canvas.dungeon?.dungeon) return;
+
+    new Dialog(
+      {
+        title: game.i18n.localize("DD.ImportMapData"),
+        content: await renderTemplate(
+          "modules/dungeon-draw/templates/import-data.html",
+          {
+            hint: game.i18n.localize("DD.ImportMapDataHint"),
+          }
+        ),
+        buttons: {
+          import: {
+            icon: '<i class="fas fa-file-import"></i>',
+            label: game.i18n.localize("DD.Import"),
+            callback: (html) => {
+              const form = html.find("form")[0];
+              if (!form.data.files.length) {
+                return ui.notifications.error(
+                  "You did not upload a data file!"
+                );
+              }
+              readTextFromFile(form.data.files[0]).then(async (text) => {
+                await canvas.dungeon.dungeon.pasteJSON(text);
+                this.render();
+              });
+            },
+          },
+          no: {
+            icon: '<i class="fas fa-times"></i>',
+            label: game.i18n.localize("DD.Cancel"),
+          },
+        },
+        default: "import",
+      },
+      { width: 400 }
+    ).render(true);
   }
 }
