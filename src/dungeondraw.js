@@ -177,7 +177,23 @@ export class DungeonDraw {
   }
 
   static async activateSceneControls() {
-    $("#controls").append(toolbar.element);
+    // Append to body so it floats freely and is draggable
+    $("body").append(toolbar.element);
+    // Only set initial position once; preserve position after drag
+    if (!toolbar._hasInitialPosition) {
+      toolbar._hasInitialPosition = true;
+      toolbar.element.css({
+        position: "absolute",
+        left: "120px",
+        top: "80px",
+        zIndex: 100
+      });
+    } else {
+      toolbar.element.css({
+        position: "absolute",
+        zIndex: 100
+      });
+    }
     toolbar.element.addClass("active");
   }
 }

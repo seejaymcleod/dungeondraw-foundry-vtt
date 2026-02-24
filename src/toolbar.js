@@ -27,6 +27,49 @@ export class DungeonDrawToolbar extends Application {
   /** @override */
   activateListeners(html) {
     super.activateListeners(html);
+
+    // Clean up old drag listeners
+    if (this._cleanupDrag) this._cleanupDrag();
+
+    // Raw pointer-event drag (Foundry Draggable doesn't work with popOut:false)
+    const dragHandle = html.find('.window-drag-handle')[0];
+    if (dragHandle) {
+      let isDragging = false;
+      let offsetX = 0, offsetY = 0;
+
+      const onDown = (e) => {
+        const el = this.element[0];
+        isDragging = true;
+        offsetX = e.clientX - (parseInt(el.style.left) || el.offsetLeft);
+        offsetY = e.clientY - (parseInt(el.style.top) || el.offsetTop);
+        dragHandle.style.cursor = 'grabbing';
+        e.preventDefault();
+        e.stopPropagation();
+      };
+      const onMove = (e) => {
+        if (!isDragging) return;
+        const el = this.element[0];
+        el.style.left = (e.clientX - offsetX) + 'px';
+        el.style.top = (e.clientY - offsetY) + 'px';
+      };
+      const onUp = () => {
+        if (isDragging) {
+          isDragging = false;
+          dragHandle.style.cursor = 'grab';
+        }
+      };
+
+      dragHandle.addEventListener('pointerdown', onDown);
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+
+      this._cleanupDrag = () => {
+        dragHandle.removeEventListener('pointerdown', onDown);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+    }
+
     html.find(".addremove-toggle").click(this.addRemoveClick.bind(this));
     html
       .find('select[name="themePainterThemeKey"]')
@@ -39,6 +82,7 @@ export class DungeonDrawToolbar extends Application {
 
   /** @override */
   getData() {
+    const isLinked = !!canvas.dungeon?.dungeon;
     const customThemes = getCustomThemes();
     const customThemeKeys = Object.keys(customThemes).sort();
     const themeKeys = Object.keys(themes).sort();
@@ -49,6 +93,7 @@ export class DungeonDrawToolbar extends Application {
       game.activeDungeonDrawMode === "remove" ? "toggle-on" : "";
 
     const data = {
+      isLinked,
       customThemes,
       customThemeKeys,
       row1: [
